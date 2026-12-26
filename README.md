@@ -45,7 +45,7 @@
 
 在支持 `.skill` 导入的客户端中直接导入 `exam-paper-review.skill`：
 
-- 直接下载：[Releases v1.0.0 · exam-paper-review.skill](https://github.com/iamatium/exam-paper-review/releases/download/v1.0.0/exam-paper-review.skill)
+- 直接下载：[Releases · exam-paper-review.skill](https://github.com/iamatium/exam-paper-review/releases/latest/download/exam-paper-review.skill)
 - 或自行从仓库打包（zip 后改名为 `.skill`）：
 
 ```bash
@@ -93,6 +93,16 @@ Skill 会按「通读全卷与配图 → 独立解题 → 数据与条件核查 
    ```
 4. 建议转换为 PDF 逐页检查，确认表格不溢出、标题不孤行、公式上下标正确。
 
+## 发布到 WorkBuddy 技能市场
+
+技能已同步上架 WorkBuddy 市场（开放平台 `open.workbuddy.cn`）。市场包要求 `SKILL.md` 的 frontmatter 额外包含 `display_name`、`display_name_en`、`description_zh`、`description_en`、`version`、`author`、`examples_zh`、`examples_en`。仓库根目录的 `SKILL.md` 仍只保留 `name` 与 `description`，保证跨客户端兼容；市场字段在打包时注入：
+
+```bash
+python tools/build_market.py            # 生成 dist/exam-paper-review-workbuddy-v{version}.zip
+```
+
+zip 内 `SKILL.md` 位于包根层，只包含 `SKILL.md`、`references/`、`scripts/`，不附带 `.git`、`LICENSE`、`README.md` 与 `node_modules`（平台限制 3MB）。发新版时先递增 `package.json` 的 `version`，再重新打包、上传。
+
 ## 目录结构
 
 ```
@@ -104,6 +114,8 @@ Skill 会按「通读全卷与配图 → 独立解题 → 数据与条件核查 
 │   ├── build_report.js       # JSON → Word 报告生成脚本（docx）
 │   ├── check_fonts.py        # 试卷 PDF 物理量字体初筛（pdfplumber）
 │   └── sample.json           # 报告输入样例
+├── tools/
+│   └── build_market.py       # 打包 WorkBuddy 市场上传用的 zip
 ├── package.json
 ├── LICENSE
 └── README.md
