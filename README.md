@@ -43,7 +43,10 @@
 
 ### 方式二：使用 .skill 包
 
-在支持 `.skill` 导入的客户端中直接导入 `exam-paper-review.skill`（将本仓库打包为 zip 后改名为 `.skill` 即可）：
+在支持 `.skill` 导入的客户端中直接导入 `exam-paper-review.skill`：
+
+- 直接下载：[Releases v1.0.0 · exam-paper-review.skill](https://github.com/iamatium/exam-paper-review/releases/download/v1.0.0/exam-paper-review.skill)
+- 或自行从仓库打包（zip 后改名为 `.skill`）：
 
 ```bash
 git clone https://github.com/iamatium/exam-paper-review.git
