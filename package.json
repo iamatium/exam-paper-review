@@ -1,0 +1,13 @@
+{
+  "name": "exam-paper-review",
+  "version": "1.0.0",
+  "private": true,
+  "description": "高中物理（及中学理科）试题审读 Agent Skill：逐题复核并生成 Word 审阅报告",
+  "license": "MIT",
+  "scripts": {
+    "sample": "node scripts/build_report.js scripts/sample.json sample-report.docx"
+  },
+  "dependencies": {
+    "docx": "^9.0.0"
+  }
+}
