@@ -11,8 +11,12 @@ const none = { style: d.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
 const thin = { style: d.BorderStyle.SINGLE, size: 4, color: LINE };
 
 // $…$ 为公式，记入占位符，生成后替换为 Word 原生公式；_{…} ^{…} 为公式外的上下标
-// 分式、根式：用 XeLaTeX 编译为图片插入（根号横线完整），基线由 align_eq.py 校正
+// 可选（--latex-img）：分式、根式用 XeLaTeX 编译为图片插入；基线由 post.py 校正
 const os = require('os');
+// 默认只依赖 Node.js（docx 包）与 Python 3（标准库）；加 --latex-img 时才需要 XeLaTeX 与 pdftocairo
+const LATEX_IMG = process.argv.includes('--latex-img');
+try { require.resolve('docx'); } catch (e) { console.error('缺少依赖：请先运行 npm install docx'); process.exit(1); }
+try { execFileSync('python3', ['--version'], { stdio: 'ignore' }); } catch (e) { console.error('缺少依赖：需要 Python 3（无需额外包）'); process.exit(1); }
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'eq-'));
 const eqCache = new Map();
 function latexImage(tex, o) {
@@ -35,7 +39,7 @@ function latexImage(tex, o) {
     eqCache.set(tex, { png, w: png.readUInt32BE(16) * 72 / 600, h: png.readUInt32BE(20) * 72 / 600, depth: depth + 1 });
   }
   const eq = eqCache.get(tex);
-  const lower = Math.round(eq.depth * 2); // 半磅数，供 align_eq.py 设置基线偏移
+  const lower = Math.round(eq.depth * 2); // 半磅数，供 post.py 校正基线
   return [new d.ImageRun({ type: 'png', data: eq.png,
     transformation: { width: eq.w * 96 / 72, height: eq.h * 96 / 72 },
     altText: { name: `eq:${lower}`, title: 'LaTeX', description: tex } })];
@@ -69,7 +73,7 @@ function T(text, o = {}) {
       const tex = seg.slice(1, -1);
       const plain = plainFormula(tex, o);
       if (plain) runs.push(...plain);
-      else if (/\\(d?frac|sqrt)/.test(tex)) runs.push(...latexImage(tex, o));
+      else if (LATEX_IMG && /\\(d?frac|sqrt)/.test(tex)) runs.push(...latexImage(tex, o));
       else {
         formulas.push(tex);
         runs.push(new d.TextRun({ ...o, text: `⟦M${formulas.length - 1}⟧` }));
@@ -187,5 +191,5 @@ d.Packer.toBuffer(doc).then(b => {
   fs.writeFileSync(raw, b);
   fs.writeFileSync(path.join(TMP, 'formulas.json'), JSON.stringify(formulas));
   execFileSync('python3', [path.join(__dirname, 'post.py'), raw, path.join(TMP, 'formulas.json'), OUT], { stdio: 'inherit' });
-  execFileSync('python3', [path.join(__dirname, 'align_eq.py'), OUT], { stdio: 'inherit' });
+  fs.rmSync(TMP, { recursive: true, force: true });
 });

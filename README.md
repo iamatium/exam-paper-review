@@ -4,9 +4,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1F3A5F)
-![Version](https://img.shields.io/badge/version-1.1.2-1F3A5F)
+![Version](https://img.shields.io/badge/version-1.2.0-1F3A5F)
 
-当前版本 **v1.1.2**（20261227）。
+当前版本 **v1.2.0**（20261227）。
 
 ## 它能做什么
 
@@ -15,7 +15,8 @@
 - **抓住真实问题**：条件缺失、答案不唯一、数据违背实际（如重力加速度超出范围）、受力图/实验图错误、超纲或课标依据不足。
 - **意见可落地**：每条意见都写清「问题｜依据｜修改建议」，并区分 **必改 / 建议 / 通过**；改数据时提醒同步改答案和插图。
 - **规范版式 Word 报告**：A4（上下 2.5 cm、左右 2.8 cm），藏青主色，表头跨页重复，题号与状态标签水平居中，难度排序等统计表整表数据居中，段落两端对齐、首行缩进两字。
-- **公式规范排版**：多字母公式转为 Word 原生公式（OMML，可在 MathType、AxMath 中编辑）；分式与根式用 XeLaTeX 编译为图片，根号横线完整；单个字母或希腊字母直接写成普通字符。物理量斜体（速度 v 用 Book Antiqua），数字、单位、说明性下标正体。
+- **公式规范排版**：公式默认全部转为 Word 原生公式（OMML，分式、根式为公式结构，可在 MathType、AxMath 中编辑）；单个字母或希腊字母直接写成普通字符；需要 LaTeX 级根号横线时可加 `--latex-img` 改用 XeLaTeX 图片。物理量斜体（速度 v 用 Book Antiqua），数字、单位、说明性下标正体。
+- **轻量依赖**：默认只需 Node.js（`docx`）与 Python 3 标准库，不再需要 pandoc、XeLaTeX、poppler 或 lxml；缺依赖时给出明确提示。
 - **文件名带时间标记**：交付文件按「名称 日期 时间」命名，便于归档核对。
 
 ## 审查维度
@@ -74,16 +75,15 @@ Skill 会按「通读全卷与配图 → 独立解题 → 数据与条件核查 
 
 ## 环境依赖
 
-生成 Word 报告时 `scripts/build.js` 会依次调用下列工具，需要先装好：
+默认路径只需要 Node.js 与 Python 3，无需安装额外 Python 包：
 
-| 组件 | 用途 | 安装提示 |
+| 组件 | 用途 | 说明 |
 |---|---|---|
-| Node.js（`docx` 包） | 生成 Word 文档 | 在技能目录执行 `npm install`；没有 `package.json` 时执行 `npm install docx --no-save` |
-| Python 3（`lxml`、`pdfplumber`） | 替换 Word 原生公式、校正图片公式基线、字体初筛 | `pip install lxml pdfplumber`；`build.js` 以 `python3` 调用脚本，Windows 需确认 `python3` 在 PATH 中 |
-| pandoc | 把 LaTeX 公式转为 Word 原生公式（OMML） | https://pandoc.org/installing.html |
-| XeLaTeX（TeX Live / MacTeX） | 编译分式、根式公式图片；需 `txfonts` 宏包与 `Noto Serif CJK SC` 字体 | 完整安装 TeX Live 或 MacTeX 即可 |
-| poppler（`pdftocairo`） | 把公式 PDF 转为 PNG | `brew install poppler` / `apt install poppler-utils` / Windows 用 poppler-windows |
+| Node.js + `docx` 包 | 生成 Word 文档 | 在技能目录执行 `npm install`；没有 `package.json` 时执行 `npm install docx --no-save` |
+| Python 3（仅标准库） | 把公式占位符替换为 Word 原生公式（OMML） | `build.js` 以 `python3` 调用 `scripts/post.py`，Windows 需确认 `python3` 在 PATH 中 |
 | LibreOffice（可选） | 转 PDF 逐页检查版式 | https://www.libreoffice.org/ |
+| pdfplumber（可选） | 仅 `scripts/check_fonts.py` 字体初筛使用 | `pip install pdfplumber` |
+| XeLaTeX + poppler（可选） | 仅 `build.js --latex-img` 时把分式、根式编译为图片 | 需 `txfonts` 宏包与 `Noto Serif CJK SC` 字体 |
 
 仅做字体初筛时，只需要 Python 3 + `pdfplumber`：
 
@@ -98,7 +98,11 @@ python scripts/check_fonts.py 试卷.pdf
    ```bash
    node scripts/build.js data.json 审阅报告.docx
    ```
-   脚本依次完成：生成 Word 文档；多字母公式转为 Word 原生公式（OMML）；分式和根式用 XeLaTeX 编译为图片；单个字母或单个希腊字母直接写成普通字符；校正图片公式基线。
+   脚本生成 Word 文档，并把公式转为 Word 原生公式（OMML，可在 MathType、AxMath 中编辑）；分式、根式、上下标等均为公式结构；单个字母或单个希腊字母（可带一个角标）直接写成普通字符。
+   若需要根号横线经 LaTeX 精确排版，可加 `--latex-img`（需额外安装 XeLaTeX 与 pdftocairo，缺失时报错；默认不启用）：
+   ```bash
+   node scripts/build.js data.json 审阅报告.docx --latex-img
+   ```
 3. 用样例数据快速体验：
    ```bash
    node scripts/build.js scripts/sample.json sample-report.docx
@@ -124,9 +128,8 @@ zip 内 `SKILL.md` 位于包根层，只包含 `SKILL.md`、`references/`、`scr
 ├── references/
 │   └── style.md              # Word 报告版式规范（页面、字体、配色、表格、公式）
 ├── scripts/
-│   ├── build.js              # JSON → Word 报告（docx），分派 OMML / LaTeX 图片 / 普通字符
-│   ├── post.py               # 占位符 → Word 原生公式（OMML，pandoc 转换后规范字体）
-│   ├── align_eq.py           # 校正行内公式图片的基线偏移
+│   ├── build.js              # JSON → Word 报告（docx），分派 OMML / 可选 LaTeX 图片 / 普通字符
+│   ├── post.py               # 占位符 → Word 原生公式（OMML，纯标准库解析 LaTeX；兼校正图片基线）
 │   ├── check_fonts.py        # 试卷 PDF 物理量字体初筛（pdfplumber）
 │   └── sample.json           # 报告输入样例
 ├── tools/
@@ -138,6 +141,7 @@ zip 内 `SKILL.md` 位于包根层，只包含 `SKILL.md`、`references/`、`scr
 
 ## 更新记录
 
+- **v1.2.0**（20261227）：轻量化。去掉对 pandoc、lxml 的依赖，公式转换改为 Python 标准库实现；分式、根式默认改为 Word 原生公式，LaTeX 图片改为可选（`--latex-img`）；缺少依赖时给出明确提示；`align_eq.py` 并入 `post.py`。
 - **v1.1.2**（20261227）：难度排序等统计表的数据列水平居中（表格新增 `centerAll` 选项）。
 - **v1.1.1**（20261227）：页边距上下 2.5 cm、左右 2.8 cm；取消页眉；表头、标签与题号水平居中；表格文字五号并上下居中；单字母公式改为普通字符；公式按 OMML 与 LaTeX 图片分别处理；交付文件名加时间标记。
 - **v1.1.0**（20261227）：页边距改为上下 3.54 cm、左右 3.17 cm；段落两端对齐；公式内括号正体；分式与根式改用 LaTeX 编译。
