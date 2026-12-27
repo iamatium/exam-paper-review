@@ -17,11 +17,12 @@ OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "dist"
 META = {
     "display_name": "高中物理试题审读",
     "display_name_en": "High School Physics Exam Review",
-    "description_zh": "逐题复核高中物理试题与试卷：查科学性错误、条件缺失、答案漏洞与表述问题，按必改/建议/通过分级给出修改建议，并生成固定版式 Word 审阅报告。",
+    "description_zh": "逐题复核高中物理试题与试卷：查科学性错误、条件缺失、答案漏洞与表述问题，按必改/建议/通过分级给出修改建议，并生成版式规范的 Word 审阅报告（公式为可编辑的 Word 原生公式）。",
     "description_en": (
         "Review high school physics exam papers item by item like a senior exam-committee reviewer: "
         "catch scientific errors, missing conditions, answer gaps and wording issues, grade each "
-        "comment as must-fix / suggested / pass, and produce a well-formatted Word review report."
+        "comment as must-fix / suggested / pass, and produce a well-formatted Word review report "
+        "(formulas as editable native Word equations)."
     ),
     "author": "iamatium",
     "examples_zh": [
