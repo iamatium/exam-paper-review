@@ -93,12 +93,12 @@ const cell = (children, width, o = {}) => new d.TableCell({
   shading: o.fill ? { fill: o.fill, type: d.ShadingType.CLEAR, color: 'auto' } : undefined,
   borders: o.borders, verticalAlign: d.VerticalAlign.CENTER
 });
-function table(header, rows, ratios) {
+function table(header, rows, ratios, centerAll = false) {
   const sum = ratios.reduce((a, b) => a + b, 0);
   const widths = ratios.map(x => Math.floor(W * x / sum));
   widths[widths.length - 1] += W - widths.reduce((a, b) => a + b, 0);
   // 表头、“题号”“级别”两列及等级标签水平居中
-  const centerCols = header.map((h, i) => /题号|级别/.test(h) ? i : -1).filter(i => i >= 0);
+  const centerCols = centerAll ? header.map((_, i) => i) : header.map((h, i) => /题号|级别/.test(h) ? i : -1).filter(i => i >= 0);
   const row = (vals, head) => new d.TableRow({ tableHeader: head, cantSplit: true, children: vals.map((v, i) => {
     const center = head || centerCols.includes(i) || v in COLOR;
     return cell([P(v, { style: 'cell', alignment: center ? d.AlignmentType.CENTER : d.AlignmentType.LEFT },
@@ -158,7 +158,7 @@ for (const q of data.questions || []) {
 }
 for (const s of data.sections || []) {
   out.push(h1(s.heading), ...(s.paragraphs || []).map(t => P(t, BODY_P)));
-  if (s.table) out.push(table(s.table.header, s.table.rows, s.table.widths));
+  if (s.table) out.push(table(s.table.header, s.table.rows, s.table.widths, !!s.table.centerAll));
 }
 const heading = (size, before, after) => ({ run: { font: HEAD, size, bold: true, color: NAVY },
   paragraph: { spacing: { before, after }, keepNext: true } });
